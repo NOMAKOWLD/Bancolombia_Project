@@ -1,0 +1,234 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Required meta tags -->
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <title>TP GTM Login</title>
+    
+    <!-- Font Awesome and Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"/>
+    
+    <!-- Modern Login CSS -->
+    <link rel="stylesheet" href="{{url_for('static',filename='css/custom/login.css')}}">
+</head>
+
+<body>
+    <div class="modern-login-container">
+        <div class="login-card-modern fade-in-up">
+            <div class="login-flex-modern">
+                <!-- Login Form Panel -->
+                <div class="login-form-panel-modern">
+                    <!-- Logo Section -->
+                    <div class="logo-section">
+                        <div class="logo-icon">
+                            <i class="fas fa-rocket"></i>
+                        </div>
+                        <div class="logo-text"></div>
+                    </div>
+
+                    <!-- Back Button (hidden by default) -->
+                    <div class="back-button-modern hidden" onclick="goBackToLoginForm()" id="backButton">
+                        <i class="fas fa-arrow-left"></i>
+                        Go back
+                    </div>
+
+                    <!-- Main Login Form -->
+                    <div id="loginForm">
+                        <div class="login-header fade-in-up stagger-1">
+                            <h1 class="login-title">Welcome Back</h1>
+                            <p class="login-subtitle">Please log in to access this page</p>
+                        </div>
+
+                        <form action="/login" method="POST" class="fade-in-up stagger-2">
+                            <!-- Flash Messages -->
+                            <div class="flash-messages">
+                                {% with messages = get_flashed_messages(with_categories=true) %}
+                                    {% if messages %}
+                                        {% for category, message in messages %}
+                                            <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                                                {{ message }}
+                                            </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                {% endwith %}
+                            </div>
+
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                            
+                            <div class="form-group-modern">
+                                <label for="usern" class="form-label-modern">Email</label>
+                                <input type="text" id="usern" name="usern" class="form-control-modern" placeholder="Enter your email" required>
+                            </div>
+                            
+                            <div class="form-group-modern">
+                                <label for="scrt" class="form-label-modern">Password</label>
+                                <input type="password" id="scrt" name="scrt" class="form-control-modern" placeholder="Enter your password" required>
+                            </div>
+                            
+                            <input type="hidden" name="next_page" id="next_page" value="{{ next_page }}">
+
+                            <div class="remember-me-container">
+                                <div class="checkbox-modern">
+                                    <input type="checkbox" id="remember" name="remember" value="1">
+                                </div>
+                                <label for="remember" class="checkbox-label">Remember me</label>
+                            </div>
+
+                            <div class="forgot-password-modern">
+                                <a href="#" class="forgot-link" onclick="showPasswordResetForm()">Forgot password?</a>
+                            </div>
+
+                            <button type="submit" class="login-button-modern">
+                                <i class="fas fa-sign-in-alt icon-space"></i>
+                                Log in
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Password Reset Form -->
+                    <div id="passwordResetContainer" class="password-reset-modern">
+                        <div class="login-header">
+                            <h1 class="reset-title-modern">Reset Password</h1>
+                            <p class="reset-description">Enter your email address and we'll send you a link to reset your password.</p>
+                        </div>
+
+                        <div class="flash-messages">
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                                {% if messages %}
+                                    {% for category, message in messages %}
+                                        <div class="alert alert-{{ 'danger' if category == 'error' else category }}">
+                                            {{ message }}
+                                        </div>
+                                    {% endfor %}
+                                {% endif %}
+                            {% endwith %}
+                        </div>
+
+                        <div class="form-group-modern">
+                            <label for="email" class="form-label-modern">Email Address</label>
+                            <input type="email" id="email" name="email" class="form-control-modern" placeholder="Enter your email address" required>
+                        </div>
+                        
+                        <button onclick="send_email()" class="send-button-modern">
+                            <i class="fas fa-paper-plane icon-space"></i>
+                            Send Reset Link
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Company Panel -->
+                <div class="company-panel-modern fade-in-up stagger-3">
+                    <div class="company-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h2 class="company-title-modern">Testing</h2>
+                    <p class="company-description">
+                        {{quote}}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function getCSRFToken() {
+            return document.querySelector('input[name="csrf_token"]').value;
+        }
+        
+        function goBackToLoginForm() {
+            document.getElementById('passwordResetContainer').style.display = 'none'; 
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('backButton').classList.add('hidden');
+        }
+
+        function showPasswordResetForm() {
+            document.getElementById('loginForm').style.display = 'none'; 
+            document.getElementById('passwordResetContainer').style.display = 'block';
+            document.getElementById('backButton').classList.remove('hidden');
+        }
+        
+        async function send_email() {
+            const email = document.getElementById('email').value;
+            
+            if (!email) {
+                alert('Please enter an email address.');
+                return;
+            }
+
+            try {
+                const response = await fetch('/admin/forgot_password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': getCSRFToken()
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+                
+                if (response.ok) {
+                    alert('Password reset email sent successfully!');
+                    goBackToLoginForm();
+                } else {
+                    alert('Error sending password reset email. Please try again.');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred while sending the email.');
+            }
+        }
+
+        // Add some sparkle effects on mouse move (similar to 404 page)
+        document.addEventListener('mousemove', function(e) {
+            if (Math.random() > 0.98) {
+                createSparkle(e.clientX, e.clientY);
+            }
+        });
+        
+        function createSparkle(x, y) {
+            const sparkle = document.createElement('div');
+            sparkle.style.position = 'fixed';
+            sparkle.style.left = x + 'px';
+            sparkle.style.top = y + 'px';
+            sparkle.style.width = '3px';
+            sparkle.style.height = '3px';
+            sparkle.style.background = 'white';
+            sparkle.style.borderRadius = '50%';
+            sparkle.style.pointerEvents = 'none';
+            sparkle.style.zIndex = '9999';
+            sparkle.style.animation = 'sparkle 1s ease-out forwards';
+            
+            document.body.appendChild(sparkle);
+            
+            setTimeout(() => {
+                if (sparkle.parentNode) {
+                    sparkle.parentNode.removeChild(sparkle);
+                }
+            }, 1000);
+        }
+        
+        // Add sparkle animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes sparkle {
+                0% {
+                    opacity: 1;
+                    transform: scale(0) rotate(0deg);
+                }
+                50% {
+                    opacity: 1;
+                    transform: scale(1) rotate(180deg);
+                }
+                100% {
+                    opacity: 0;
+                    transform: scale(0) rotate(360deg);
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for cat, mes in messages %}
+            {% with mi=mes, type="cat", nam="alert_bar_flash"  %}
+                {% include ('partials/_alert_bar.html') %}
+            {% endwith %}
+        {% endfor %}
+    {% endif %}
+{% endwith %}

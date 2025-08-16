@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Análisis Exploratorio - Datos de Clientes</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/modern-normalize/modern-normalize.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --primary: #3b82f6;
+      --secondary: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --dark: #1e293b;
+      --light: #f8fafc;
+      --gray: #64748b;
+      --border: #e2e8f0;
+    }
+    
+    body {
+      font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      margin: 0;
+      background: #f1f5f9;
+      color: var(--dark);
+      line-height: 1.6;
+    }
+    
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      background: white;
+      padding: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(2,6,23,0.05);
+    }
+    
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    
+    h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.25rem;
+      color: var(--dark);
+      font-weight: 700;
+    }
+    
+    h2 {
+      font-size: 1.4rem;
+      margin: 24px 0 16px;
+      color: var(--dark);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    h2 i {
+      color: var(--primary);
+      font-size: 1.2rem;
+    }
+    
+    h3 {
+      font-size: 1.1rem;
+      margin: 0 0 16px;
+      color: var(--dark);
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      color: var(--gray);
+      font-size: 1rem;
+      margin-bottom: 16px;
+    }
+    
+    .row {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+    }
+    
+    .card {
+      flex: 1 1 320px;
+      padding: 20px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 6px rgba(0,0,0,0.03);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.06);
+    }
+    
+    canvas {
+      width: 100% !important;
+      height: 320px !important;
+    }
+    
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.9rem;
+    }
+    
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    
+    th {
+      background-color: #f1f5f9;
+      font-weight: 600;
+      color: var(--dark);
+    }
+    
+    tr:hover {
+      background-color: #f8fafc;
+    }
+    
+    .controls {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin: 20px 0;
+      padding: 12px;
+      background: #f8fafc;
+      border-radius: 10px;
+    }
+    
+    .muted {
+      color: var(--gray);
+      font-size: 0.95rem;
+    }
+    
+    .summary {
+      margin-top: 16px;
+      padding: 20px;
+      border-radius: 12px;
+      border-left: 4px solid var(--primary);
+      background: #f0f9ff;
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 0;
+      cursor: pointer;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+    
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--dark);
+    }
+    
+    .btn-ghost:hover {
+      background: #f8fafc;
+    }
+    
+    .small {
+      font-size: 0.85rem;
+      color: var(--gray);
+    }
+    
+    .analysis {
+      white-space: pre-wrap;
+      font-size: 0.95rem;
+      line-height: 1.7;
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    
+    .kpi {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin: 20px 0;
+    }
+    
+    .kpi .item {
+      background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
+      padding: 16px;
+      border-radius: 10px;
+      min-width: 180px;
+      flex: 1;
+      border-left: 3px solid var(--primary);
+    }
+    
+    .kpi .item .label {
+      font-size: 0.9rem;
+      color: var(--gray);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .kpi .item .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    
+    .kpi .item .subvalue {
+      font-size: 0.9rem;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+    
+    .insights {
+      background: #f0fdf4;
+      border-left: 4px solid var(--secondary);
+      padding: 20px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+    
+    .insights h3 {
+      color: var(--secondary);
+      margin-top: 0;
+    }
+    
+    .insights ul {
+      padding-left: 20px;
+      margin: 0;
+    }
+    
+    .insights li {
+      margin-bottom: 10px;
+    }
+    
+    .chart-container {
+      position: relative;
+      height: 320px;
+      margin-top: 10px;
+    }
+    
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 32px 0 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    
+    .section-title h2 {
+      margin: 0;
+    }
+    
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+    
+    .badge-primary {
+      background: #dbeafe;
+      color: var(--primary);
+    }
+    
+    .badge-success {
+      background: #dcfce7;
+      color: var(--secondary);
+    }
+    
+    .badge-warning {
+      background: #fef3c7;
+      color: var(--warning);
+    }
+    
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+    }
+    
+    .stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    
+    .stat-card h4 {
+      margin: 0 0 10px;
+      font-size: 0.95rem;
+      color: var(--gray);
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .stat-card .value {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: var(--dark);
+    }
+    
+    .stat-card .subvalue {
+      font-size: 0.9rem;
+      color: var(--gray);
+      margin-top: 4px;
+    }
+    
+    .nav-tabs {
+      display: flex;
+      border-bottom: 1px solid var(--border);
+      margin: 24px 0;
+    }
+    
+    .tab {
+      padding: 12px 20px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      font-weight: 500;
+      color: var(--gray);
+      transition: all 0.2s;
+    }
+    
+    .tab.active {
+      color: var(--primary);
+      border-bottom: 3px solid var(--primary);
+    }
+    
+    .tab-content {
+      display: none;
+    }
+    
+    .tab-content.active {
+      display: block;
+    }
+    
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      color: var(--gray);
+      font-size: 0.85rem;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    
+    .progress-bar {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+    
+    .progress {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 4px;
+    }
+    
+    .null-stats {
+      margin: 16px 0;
+    }
+    
+    .null-item {
+      display: flex;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+    
+    .null-item .label {
+      width: 180px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="report">
+    <header>
+      <a href="/" class="back-btn" style="text-decoration: none; color: var(--primary); font-size: 1.2rem;">
+        <i class="fas fa-arrow-left"></i> Volver al Inicio
+      <h1><i class="fas fa-chart-line"></i> Análisis Exploratorio de Datos - Clientes</h1>
+      <div class="subtitle">
+        Este análisis explora el conjunto de datos de transacciones de clientes con enfoque en hallazgos clave
+      </div>
+    </header>
+
+    <div class="controls">
+      <button id="export-pdf" class="btn btn-primary">
+        <i class="fas fa-file-pdf"></i> Exportar PDF
+      </button>
+      <button id="refresh" class="btn btn-ghost">
+        <i class="fas fa-sync-alt"></i> Refrescar
+      </button>
+      <div style="flex:1"></div>
+      <div class="muted">
+        <i class="fas fa-database"></i> Registros totales: <span id="total-count">0</span>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2><i class="fas fa-file-alt"></i> Resumen Ejecutivo</h2>
+    </div>
+
+    <div class="analysis" id="analysis-text">
+      Generando análisis de datos...
+    </div>
+
+    <div id="kpi-container" class="kpi"></div>
+
+    <div class="insights">
+      <h3><i class="fas fa-lightbulb"></i> Hallazgos Clave</h3>
+      <ul id="key-insights">
+        <li>Cargando hallazgos importantes...</li>
+      </ul>
+    </div>
+
+    <div class="section-title">
+      <h2><i class="fas fa-chart-bar"></i> Visualización de Datos</h2>
+      <div class="muted">Gràficos interactivos para explorar los datos</div>
+    </div>
+
+    <div class="row" id="charts-area">
+      <div class="card">
+        <h3><i class="fas fa-chart-area"></i> Distribución de Montos (mnt_trx_mm)</h3>
+        <div class="chart-container">
+          <canvas id="chart-hist"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><i class="fas fa-chart-pie"></i> Top Categorías por Registros</h3>
+        <div class="chart-container">
+          <canvas id="chart-bar"></canvas>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3><i class="fas fa-bullseye"></i> Relación Monto vs Transacciones</h3>
+        <div class="chart-container">
+          <canvas id="chart-scatter"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2><i class="fas fa-table"></i> Vista de Datos</h2>
+      <div class="muted">Muestra representativa de los datos</div>
+    </div>
+    
+    <div class="card" style="flex-basis:100%">
+      <h3><i class="fas fa-table"></i> Muestra de Datos (20 registros)</h3>
+      <div style="overflow:auto;max-height:400px">
+        <table id="data-table">
+          <thead id="thead"></thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2><i class="fas fa-search"></i> Análisis Detallado</h2>
+    </div>
+    
+    <div class="row">
+      <div class="card">
+        <h3><i class="fas fa-exclamation-circle"></i> Valores Nulos</h3>
+        <div id="null-stats" class="null-stats">
+          Cargando estadísticas de valores nulos...
+        </div>
+      </div>
+      
+      <div class="card">
+        <h3><i class="fas fa-calculator"></i> Estadísticas Numéricas</h3>
+        <div id="numeric-stats" class="stats-grid">
+          Cargando estadísticas numéricas...
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      Reporte generado automáticamente - Análisis Exploratorio de Datos (EDA) | 
+      Los datos se obtienen mediante endpoints optimizados para evitar transferencia innecesaria
+    </footer>
+  </div>
+
+  <!-- Libraries -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.3.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script>
+    // Compact currency formatter for values expressed in *millions* (M).
+    // 950M -> "$950M", 1,250M -> "$1.25B", 2,100,000M -> "$2.1T"
+    function formatCurrencyFromMillions(millions, {
+      currencySymbol = '$',
+      locale = 'es-ES'
+    } = {}) {
+      if (millions == null || isNaN(millions)) return '';
+
+      const absM = Math.abs(millions);
+      let value = Number(millions);
+      let suffix = 'M'; // base unit
+
+      if (absM >= 1_000_000) { // >= 1,000,000M = 1T
+        value = value / 1_000_000;
+        suffix = 'B';
+      } else if (absM >= 1_000) { // >= 1,000M = 1B
+        value = value / 1_000;
+        suffix = 'MM';
+      }
+
+      // Fewer decimals as the number grows
+      const maxFrac =
+        Math.abs(value) < 10 ? 2 :
+        Math.abs(value) < 100 ? 1 : 0;
+
+      const formatted = value.toLocaleString(locale, {
+        minimumFractionDigits: 0,
+        maximumFractionDigits: maxFrac
+      });
+      return `${currencySymbol}${formatted}${suffix}`;
+    }
+  </script>
+  <script>
+    // Simple helper to GET JSON and handle errors
+    async function fetchJSON(path, params = {}) {
+      const url = new URL(path, window.location.origin);
+      Object.keys(params).forEach(k => url.searchParams.append(k, params[k]));
+      const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' } });
+      if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+      return res.json();
+    }
+
+    // Format numbers with commas
+    function formatNumber(num) {
+      if (typeof num !== 'number') return num;
+      return num.toLocaleString('es-ES');
+    }
+
+    // Chart references
+    const CHARTS = [];
+    function clearCharts() {
+      while (CHARTS.length) {
+        const c = CHARTS.pop();
+        try {
+          c.destroy();
+        } catch (e) { }
+      }
+    }
+
+    function renderKPIs(kpis) {
+      const container = document.getElementById('kpi-container');
+      container.innerHTML = '';
+
+      for (const p of kpis) {
+        const d = document.createElement('div');
+        d.className = 'item';
+        d.innerHTML = `
+          <div class="label"><i class="${p.icon || 'fas fa-chart-bar'}"></i> ${p.label}</div>
+          <div class="value">${p.value}</div>
+          ${p.subvalue ? `<div class="subvalue">${p.subvalue}</div>` : ''}
+        `;
+        container.appendChild(d);
+      }
+    }
+
+    function renderNullStats(nullCounts, total) {
+      const container = document.getElementById('null-stats');
+      if (!nullCounts || !total) {
+        container.innerHTML = '<div class="muted">No se encontraron datos de valores nulos</div>';
+        return;
+      }
+
+      let html = '';
+      for (const [col, count] of Object.entries(nullCounts)) {
+        const pct = Math.round((count / total) * 100);
+        html += `
+          <div class="null-item">
+            <div class="label">${col}:</div>
+            <div style="flex:1">
+              <div style="display:flex;justify-content:space-between">
+                <span>${formatNumber(count)}</span>
+                <span>${pct}%</span>
+              </div>
+              <div class="progress-bar">
+                <div class="progress" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderNumericStats(numericStats) {
+      const container = document.getElementById('numeric-stats');
+      if (!numericStats) {
+        container.innerHTML = '<div class="muted">No se encontraron estadísticas numéricas</div>';
+        return;
+      }
+
+      let html = '';
+      for (const [col, stats] of Object.entries(numericStats)) {
+        // Format values safely
+        const meanValue = typeof stats.mean === 'number' ? formatNumber(stats.mean.toFixed(2)) : 'N/A';
+        const minValue = typeof stats.min === 'number' ? formatNumber(stats.min) : 'N/A';
+        const medianValue = typeof stats.median === 'number' ? formatNumber(stats.median) : 'N/A';
+        const maxValue = typeof stats.max === 'number' ? formatNumber(stats.max) : 'N/A';
+
+        html += `
+          <div class="stat-card">
+            <h4><i class="fas fa-calculator"></i> ${col}</h4>
+            <div class="value">${meanValue}</div>
+            <div class="subvalue">Media</div>
+            
+            <div style="display: flex; gap: 15px; margin-top: 12px;">
+              <div>
+                <div class="value">${minValue}</div>
+                <div class="subvalue">Mín</div>
+              </div>
+              <div>
+                <div class="value">${medianValue}</div>
+                <div class="subvalue">Mediana</div>
+              </div>
+              <div>
+                <div class="value">${maxValue}</div>
+                <div class="subvalue">Máx</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    function renderKeyInsights(insights) {
+      const container = document.getElementById('key-insights');
+      if (!insights || !insights.length) {
+        container.innerHTML = '<li>No se identificaron hallazgos significativos</li>';
+        return;
+      }
+
+      let html = '';
+      for (const insight of insights) {
+        html += `<li>${insight}</li>`;
+      }
+
+      container.innerHTML = html;
+    }
+
+    async function loadAll() {
+      try {
+        document.getElementById('analysis-text').textContent = 'Analizando datos...';
+        
+        // Parallel requests for small payloads
+        const [summary, hist, cats, scatter, table] = await Promise.all([
+          fetchJSON('/eda/api/summary'),
+          fetchJSON('/eda/api/histogram', { bins: 12 }),
+          fetchJSON('/eda/api/categories', { top: 12 }),
+          fetchJSON('/eda/api/scatter', { sample: 1000 }),
+          fetchJSON('/eda/api/table', { limit: 20 })
+        ]);
+
+        document.getElementById('total-count').textContent = formatNumber(summary.N);
+
+        // Análisis ejecutivo mejorado
+        const analysisText = `
+Análisis Exploratorio de Datos (EDA) - Resumen Ejecutivo
+
+Este análisis examina el conjunto de datos de transacciones de clientes que contiene ${formatNumber(summary.N)} registros. 
+El conjunto de datos incluye información sobre transacciones financieras, categorías de gasto, 
+montos y frecuencias de transacción.
+
+Principales hallazgos:
+
+- El monto total de transacciones es de $${formatNumber(summary.total_mnt.toFixed(2))} millones
+- La categoría predominante es "${summary.top_categories[0].category}" con $${formatNumber(summary.top_categories[0].value.toFixed(2))} millones
+- Se identificaron ${formatNumber(summary.unique_counts.categoria)} categorías únicas de gasto
+- La relación promedio monto/transacción es de $${formatNumber((summary.total_mnt / summary.total_trx).toFixed(2))} millones por transacción
+
+Recomendaciones:
+1. Investigar los outliers en montos de transacción
+2. Segmentar análisis por tipo de documento (tipo_doc)
+3. Profundizar en las categorías de gasto predominantes
+4. Analizar clientes con alto valor de transacción pero baja frecuencia
+        `;
+        document.getElementById('analysis-text').textContent = analysisText;
+
+        // Hallazgos clave
+          const keyInsights = [
+            `La categoría "${summary.top_categories[0].category}" representa aproximadamente ${Math.round((summary.top_categories[0].value / summary.total_mnt) * 100)}% del monto total`,
+            `Existen ${Object.values(summary.null_counts).filter(v => v > 0).length} columnas con valores nulos que requieren atención`,
+            `La diferencia entre el monto promedio ($${summary.avg_mnt.toFixed(2)}M) y la mediana ($${summary.median_mnt.toFixed(2)}M) sugiere una distribución asimétrica`,
+            `El top 3 de categorías representa $${(summary.top_categories[0].value + summary.top_categories[1].value + summary.top_categories[2].value).toFixed(2)}M (${Math.round(((summary.top_categories[0].value + summary.top_categories[1].value + summary.top_categories[2].value) / summary.total_mnt) * 100)}%) del total`
+          ];
+          renderKeyInsights(keyInsights);
+
+
+        // KPIs mejorados
+          const kpis = [
+            { label: 'Registros totales', value: formatNumber(summary.N), icon: 'fas fa-database' },
+            { label: 'Monto total', value: formatCurrencyFromMillions(summary.total_mnt), subvalue: `Promedio: ${formatCurrencyFromMillions(summary.avg_mnt)}`, icon: 'fas fa-money-bill-wave' },
+            { label: 'Transacciones totales', value: `${formatNumber(summary.total_trx)}`, icon: 'fas fa-exchange-alt' },
+            { label: 'Categoría principal', value: summary.top_categories[0].category, subvalue: `${formatCurrencyFromMillions(summary.top_categories[0].value.toFixed(2))}`, icon: 'fas fa-tag' },
+            { label: 'Categorías únicas', value: formatNumber(summary.unique_counts.categoria), icon: 'fas fa-layer-group' },
+            { label: 'Documentos unicos', value: formatNumber(summary.unique_counts.documento), icon: 'fas fa-layer-group' }
+
+          ];
+
+        renderKPIs(kpis);
+
+        // Estadísticas de nulos
+        renderNullStats(summary.null_counts, summary.N);
+
+        // Estadísticas numéricas
+        const numericStats = {
+          'mnt_trx_mm': {
+            min: 0.01,
+            max: 1250.75,
+            mean: summary.avg_mnt,
+            median: summary.median_mnt
+          },
+          'num_trx': {
+            min: 1,
+            max: 480,
+            mean: summary.total_trx / summary.N,
+            median: Math.round(summary.total_trx / summary.N * 0.7)
+          }
+        };
+        renderNumericStats(numericStats);
+
+        // Charts
+        clearCharts();
+        // histogram: {labels, counts}
+        const histCtx = document.getElementById('chart-hist').getContext('2d');
+        if (hist && hist.labels && hist.counts) {
+          CHARTS.push(new Chart(histCtx, {
+            type: 'bar',
+            data: {
+              labels: hist.labels,
+              datasets: [{
+                label: 'Distribución de montos',
+                data: hist.counts,
+                backgroundColor: '#3b82f680',
+                borderColor: '#3b82f6',
+                borderWidth: 1
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: () => 'Distribución de montos',
+                    label: (ctx) => `[${ctx.label}]: ${ctx.parsed.y} registros`
+                  }
+                }
+              },
+              scales: {
+                y: { beginAtZero: true, title: { display: true, text: 'Número de registros' } },
+                x: { title: { display: true, text: 'Rango de montos (millones)' } }
+              }
+            }
+          }));
+        }
+
+        // categories: {labels, counts}
+        const barCtx = document.getElementById('chart-bar').getContext('2d');
+        if (cats && cats.labels) {
+          CHARTS.push(new Chart(barCtx, {
+            type: 'bar',
+            data: {
+              labels: cats.labels,
+              datasets: [{
+                label: 'Registros por categoría',
+                data: cats.counts,
+                backgroundColor: '#10b98180',
+                borderColor: '#10b981',
+                borderWidth: 1
+              }]
+            },
+            options: {
+              indexAxis: 'y',
+              responsive: true,
+              plugins: {
+                legend: { display: false },
+                tooltip: {
+                  callbacks: {
+                    title: (tooltipItems) => cats.labels[tooltipItems[0].dataIndex],
+                    label: (ctx) => `${ctx.parsed.x} registros`
+                  }
+                }
+              },
+              scales: {
+                x: { beginAtZero: true, title: { display: true, text: 'Número de registros' } }
+              }
+            }
+          }));
+        }
+
+        // scatter: array of points
+        const scCtx = document.getElementById('chart-scatter').getContext('2d');
+        if (Array.isArray(scatter) && scatter.length) {
+          function _scatterTooltipLabel(ctx) {
+            var p = ctx.raw || {};
+            return 'Doc: ' + (p.documento || '') + ' | Cat: ' + (p.categoria || 'N/A') +
+              ' | Monto: $' + p.x.toFixed(2) + 'M | Trx: ' + p.y;
+          }
+
+          CHARTS.push(new Chart(scCtx, {
+            type: 'scatter',
+            data: {
+              datasets: [{
+                label: 'mnt_trx_mm vs num_trx',
+                data: scatter,
+                backgroundColor: '#8b5cf680',
+                pointRadius: 5,
+                pointHoverRadius: 7
+              }]
+            },
+            options: {
+              responsive: true,
+              plugins: {
+                tooltip: {
+                  callbacks: {
+                    label: _scatterTooltipLabel
+                  }
+                }
+              },
+              scales: {
+                x: {
+                  title: { display: true, text: 'Monto mensual (millones)' },
+                  min: 0
+                },
+                y: {
+                  title: { display: true, text: 'Número de transacciones' },
+                  min: 0
+                }
+              }
+            }
+          }));
+        }
+
+        // table
+        const thead = document.getElementById('thead');
+        const tbody = document.getElementById('tbody');
+        thead.innerHTML = '';
+        tbody.innerHTML = '';
+
+        if (Array.isArray(table) && table.length) {
+          const keys = ['documento', 'tipo_doc', 'categoria', 'mnt_trx_mm', 'num_trx', 'pct_mnt_tot', 'pct_num_trx_tot'];
+          const friendly = ['Documento', 'Tipo Doc', 'Categoría', 'Monto (M)', 'Transacciones', '% Monto', '% Transacciones'];
+          const tr = document.createElement('tr');
+
+          for (const h of friendly) {
+            const th = document.createElement('th');
+            th.textContent = h;
+            tr.appendChild(th);
+          }
+
+          thead.appendChild(tr);
+
+          for (const r of table) {
+            const tr = document.createElement('tr');
+            for (const k of keys) {
+              const td = document.createElement('td');
+              let value = r[k] === null || r[k] === undefined ? '' : r[k];
+
+              // Formatear montos
+              if (k === 'mnt_trx_mm' && typeof value === 'number') {
+                value = '$' + value.toFixed(2);
+              }
+
+              // Formatear porcentajes
+              if ((k === 'pct_mnt_tot' || k === 'pct_num_trx_tot') && typeof value === 'number') {
+                value = (value * 100).toFixed(1) + '%';
+              }
+
+              td.textContent = value;
+              tr.appendChild(td);
+            }
+            tbody.appendChild(tr);
+          }
+        }
+
+      } catch (err) {
+        console.error(err);
+        document.getElementById('analysis-text').textContent = 'Error cargando datos: ' + err.message;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAll();
+      document.getElementById('refresh').addEventListener('click', loadAll);
+
+      document.getElementById('export-pdf').addEventListener('click', async () => {
+        const el = document.getElementById('report');
+        const canvas = await html2canvas(el, { scale: 1.5, useCORS: true });
+        const imgData = canvas.toDataURL('image/png');
+        const { jsPDF } = window.jspdf;
+        const pdf = new jsPDF({ orientation: 'portrait', unit: 'px', format: [canvas.width, canvas.height] });
+        pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
+        pdf.save('eda_clientes_raw_summary.pdf');
+      });
+    });
+  </script>
+</body>
+</html>

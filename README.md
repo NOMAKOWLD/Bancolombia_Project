@@ -1,10 +1,11 @@
 # Flask Data Analytics Application
 
 ## 📋 Table of Contents
+
 - [Overview](#overview)
 - [Architecture](#architecture)
 - [System Components](#system-components)
-- [Routes & Endpoints](#routes--endpoints)
+- [Routes &amp; Endpoints](#routes--endpoints)
 - [Services](#services)
 - [Data Models](#data-models)
 - [Configuration](#configuration)
@@ -19,6 +20,7 @@
 This is a Flask-based data analytics web application designed for client data management and financial transaction analysis. The system provides both web interfaces and REST APIs for data visualization, client search, and analytics reporting.
 
 ### Key Features
+
 - **User Authentication & Authorization** with session management and rate limiting
 - **Real-time Data Analytics** with KPI dashboards and visualizations
 - **Dual Data Storage** supporting MySQL and AWS DynamoDB
@@ -31,6 +33,7 @@ This is a Flask-based data analytics web application designed for client data ma
 ## 🏗️ Architecture
 
 ### System Architecture
+
 ```
 ┌─────────────────┐    ┌──────────────────┐    ┌─────────────────┐
 │   Web Client    │    │   API Clients    │    │   Admin Panel   │
@@ -43,15 +46,16 @@ This is a Flask-based data analytics web application designed for client data ma
                     │  (Gunicorn Workers)    │
                     └───────────┬────────────┘
                                 │
-           ┌────────────────────┼────────────────────┐
-           │                    │                    │
-    ┌──────▼──────┐    ┌────────▼────────┐    ┌─────▼─────┐
-    │   MySQL     │    │  AWS DynamoDB   │    │   Redis   │
-    │  Database   │    │   (NoSQL)       │    │  Cache    │
-    └─────────────┘    └─────────────────┘    └───────────┘
+                    ┌───────────┴────────────┐
+                    │                        │
+            ┌───────▼───────┐      ┌────────▼────────┐
+            │   MySQL       │      │  AWS DynamoDB   │
+            │  Database     │      │   (NoSQL)       │
+            └───────────────┘      └─────────────────┘
 ```
 
 ### Application Structure
+
 ```
 app/
 ├── config/          # Environment configurations
@@ -66,6 +70,7 @@ app/
 ## 🔧 System Components
 
 ### Core Application (`app/__init__.py`)
+
 - **Application Factory Pattern**: Creates and configures Flask app
 - **Environment Configuration**: Loads settings based on ENV variable
 - **Extension Initialization**: Sets up Flask extensions
@@ -74,11 +79,13 @@ app/
 - **CSRF Protection**: Automatic CSRF token generation
 
 ### Configuration System (`app/config/`)
+
 - **`default.py`**: Base configuration class
 - **`development.py`**: Development environment settings
 - **`production.py`**: Production environment settings
 
 Key settings include:
+
 - Database connection strings
 - JWT token expiration
 - Session management
@@ -90,51 +97,57 @@ Key settings include:
 ### Web Routes (`app/routes/web/`)
 
 #### Authentication Routes (`auth.py`)
-| Route | Method | Description | Rate Limit |
-|-------|--------|-------------|------------|
-| `/login` | GET, POST | User login page | 5/minute |
-| `/logout` | GET | User logout | - |
+
+| Route       | Method    | Description     | Rate Limit |
+| ----------- | --------- | --------------- | ---------- |
+| `/login`  | GET, POST | User login page | 5/minute   |
+| `/logout` | GET       | User logout     | -          |
 
 #### Main Routes (`index.py`)
-| Route | Method | Description | Auth Required |
-|-------|--------|-------------|---------------|
-| `/` | GET | Main index (redirects to login if not authenticated) | No |
-| `/index` | GET | Same as root route | No |
-| `/dashboard` | GET | Summary dashboard | Yes |
-| `/buscar/cliente` | GET | Client search page | No |
+
+| Route               | Method | Description                                          | Auth Required |
+| ------------------- | ------ | ---------------------------------------------------- | ------------- |
+| `/`               | GET    | Main index (redirects to login if not authenticated) | No            |
+| `/index`          | GET    | Same as root route                                   | No            |
+| `/dashboard`      | GET    | Summary dashboard                                    | Yes           |
+| `/buscar/cliente` | GET    | Client search page                                   | No            |
 
 #### EDA Routes (`eda.py`)
-| Route | Method | Description | Cache |
-|-------|--------|-------------|-------|
-| `/eda` | GET | EDA dashboard page | No |
-| `/eda/api/summary` | GET | EDA summary data | 3600s |
-| `/eda/api/histogram` | GET | Histogram data | 3600s |
-| `/eda/api/by_categoria` | GET | Data by category | 3600s |
-| `/eda/api/by_tipo_doc` | GET | Data by document type | 3600s |
-| `/eda/api/scatter` | GET | Scatter plot data | 3600s |
-| `/eda/api/sample` | GET | Sample table data | 3600s |
+
+| Route                     | Method | Description           | Cache |
+| ------------------------- | ------ | --------------------- | ----- |
+| `/eda`                  | GET    | EDA dashboard page    | No    |
+| `/eda/api/summary`      | GET    | EDA summary data      | 3600s |
+| `/eda/api/histogram`    | GET    | Histogram data        | 3600s |
+| `/eda/api/by_categoria` | GET    | Data by category      | 3600s |
+| `/eda/api/by_tipo_doc`  | GET    | Data by document type | 3600s |
+| `/eda/api/scatter`      | GET    | Scatter plot data     | 3600s |
+| `/eda/api/sample`       | GET    | Sample table data     | 3600s |
 
 ### API Routes (`app/routes/api/`)
 
 #### Authentication API (`api_auth.py`)
-| Route | Method | Description | Response |
-|-------|--------|-------------|----------|
-| `/api/auth/api/login` | POST | JWT token login | JSON with access_token |
+
+| Route                   | Method | Description     | Response               |
+| ----------------------- | ------ | --------------- | ---------------------- |
+| `/api/auth/api/login` | POST   | JWT token login | JSON with access_token |
 
 #### Data API (`api_data.py`)
-| Route | Method | Description | CSRF |
-|-------|--------|-------------|------|
-| `/api/data/upload_clients` | POST | Upload clients to cloud | Exempt |
-| `/api/data/dashboard/kpis` | GET | Get dashboard KPIs | Exempt |
-| `/api/data/cliente/<documento>` | GET | Get client by document | Exempt |
-| `/api/data/dashboard/transactions_by_category` | GET | Transaction data by category | Exempt |
-| `/api/data/dashboard/by_category` | GET | Amount data by category | Exempt |
-| `/api/data/dashboard/by_tipo_doc` | GET | Data by document type | Exempt |
-| `/api/data/dashboard/histogram` | GET | Histogram data with bins parameter | Exempt |
+
+| Route                                            | Method | Description                        | CSRF   |
+| ------------------------------------------------ | ------ | ---------------------------------- | ------ |
+| `/api/data/upload_clients`                     | POST   | Upload clients to cloud            | Exempt |
+| `/api/data/dashboard/kpis`                     | GET    | Get dashboard KPIs                 | Exempt |
+| `/api/data/cliente/<documento>`                | GET    | Get client by document             | Exempt |
+| `/api/data/dashboard/transactions_by_category` | GET    | Transaction data by category       | Exempt |
+| `/api/data/dashboard/by_category`              | GET    | Amount data by category            | Exempt |
+| `/api/data/dashboard/by_tipo_doc`              | GET    | Data by document type              | Exempt |
+| `/api/data/dashboard/histogram`                | GET    | Histogram data with bins parameter | Exempt |
 
 ## 🔨 Services
 
 ### Authentication Service (`app/services/auth.py`)
+
 - **Login Controller**: Handles user authentication
 - **Security Features**:
   - Failed login attempt tracking
@@ -146,17 +159,20 @@ Key settings include:
 ### Data Loading Services (`app/services/data_loader.py`)
 
 #### LocalDataLoader
+
 - **Database Integration**: Loads from MySQL using SQLAlchemy
 - **Caching**: Memoized with 1-hour timeout
 - **Data Processing**: Handles decimal precision and formatting
 
 #### CloudDataLoader
+
 - **DynamoDB Integration**: Loads from AWS DynamoDB
 - **Caching**: Memoized with 1-hour timeout
 - **Client Search**: Individual client lookup by document number
 - **Pagination**: Handles DynamoDB pagination automatically
 
 ### Analytics Service (`app/services/analytics.py`)
+
 - **Snapshot Generation**: Creates cached data snapshots
 - **KPI Calculation**: Computes key performance indicators
 - **Data Aggregation**: Groups by category and document type
@@ -165,6 +181,7 @@ Key settings include:
 - **Cache Strategy**: 30-minute memoization
 
 #### Key Methods
+
 - `build_snapshot()`: Creates comprehensive data snapshot
 - `get_kpis()`: Returns calculated KPIs
 - `by_categoria()`: Groups data by category
@@ -172,6 +189,7 @@ Key settings include:
 - `scatter()`: Creates scatter plot samples
 
 ### EDA Service (`app/services/eda.py`)
+
 - **Exploratory Data Analysis**: Statistical summaries
 - **Data Visualization**: Chart data preparation
 - **Engine Integration**: SQL query optimization
@@ -180,6 +198,7 @@ Key settings include:
 ### Cloud Services
 
 #### DynamoDB Service (`app/services/dynamodb.py`)
+
 - **Query Builder**: Flexible query construction
 - **Pagination**: Automatic result pagination
 - **Error Handling**: Comprehensive error management
@@ -188,6 +207,7 @@ Key settings include:
 - **Filtering**: Advanced filtering capabilities
 
 #### Cloud Uploader (`app/services/cloud_uploader.py`)
+
 - **Data Migration**: MySQL to DynamoDB transfer
 - **Batch Processing**: Efficient batch uploads
 - **Data Transformation**: Format conversion for DynamoDB
@@ -196,6 +216,7 @@ Key settings include:
 ## 📊 Data Models
 
 ### User Model (`app/models/entities/users.py`)
+
 ```python
 class User(UserMixin, db.Model):
     id: int (Primary Key)
@@ -213,6 +234,7 @@ class User(UserMixin, db.Model):
 ```
 
 ### Clients Model (`app/models/clientes.py`)
+
 ```python
 class Clientes(db.Model):
     id: int (Primary Key, Auto-increment)
@@ -228,6 +250,7 @@ class Clientes(db.Model):
 ## ⚙️ Configuration
 
 ### Environment Variables
+
 ```bash
 # Application
 ENV=development|production
@@ -254,12 +277,14 @@ LOG_LEVEL=INFO|DEBUG|WARNING|ERROR
 ```
 
 ### Database Configuration
+
 - **MySQL**: Primary relational database
 - **Connection Pooling**: SQLAlchemy with PyMySQL
 - **Charset**: UTF8MB4 for full Unicode support
 - **Bind Keys**: Multiple database support
 
 ### DynamoDB Configuration
+
 - **Region**: US-East-2 (configurable)
 - **Table**: ClientesTable (configurable)
 - **Indexes**: documento-index for client lookups
@@ -268,6 +293,7 @@ LOG_LEVEL=INFO|DEBUG|WARNING|ERROR
 ## 🔐 Security Features
 
 ### Authentication & Authorization
+
 - **Flask-Login**: Session management
 - **Password Hashing**: Werkzeug secure hashing
 - **JWT Tokens**: API authentication
@@ -275,17 +301,20 @@ LOG_LEVEL=INFO|DEBUG|WARNING|ERROR
 - **Account Lockout**: Brute force protection
 
 ### CSRF Protection
+
 - **Flask-WTF**: CSRF token validation
 - **Automatic Headers**: X-CSRF-Token in responses
 - **API Exemptions**: Selective CSRF bypass
 
 ### Session Security
+
 - **HTTP Only Cookies**: XSS protection
 - **Secure Cookies**: HTTPS enforcement
 - **SameSite**: CSRF mitigation
 - **Session Timeout**: 20-minute expiration
 
 ### Input Validation
+
 - **WTForms**: Form validation
 - **SQL Injection**: Parameterized queries
 - **Data Sanitization**: Input cleaning
@@ -293,18 +322,21 @@ LOG_LEVEL=INFO|DEBUG|WARNING|ERROR
 ## 💾 Caching Strategy
 
 ### Redis Cache
+
 - **Flask-Caching**: Centralized cache management
 - **Memoization**: Function result caching
 - **Query String**: URL parameter caching
 - **TTL Management**: Configurable timeouts
 
 ### Cache Layers
+
 1. **Database Queries**: 1-hour cache for static data
 2. **Analytics**: 30-minute cache for computed results
 3. **API Responses**: 1-hour cache for expensive operations
 4. **EDA Results**: 1-hour cache for analysis data
 
 ### Cache Keys
+
 - Function-based automatic key generation
 - Query parameter inclusion
 - Environment-specific prefixes
@@ -312,6 +344,7 @@ LOG_LEVEL=INFO|DEBUG|WARNING|ERROR
 ## 🚀 Deployment
 
 ### Docker Configuration
+
 ```dockerfile
 FROM python:3.12-slim
 # MySQL client and build tools
@@ -325,12 +358,14 @@ CMD ["gunicorn", "index:app", "-b", "0.0.0.0:8050"]
 ```
 
 ### Gunicorn Configuration (`gunicorn_config.py`)
+
 ```python
 bind = "0.0.0.0:8050"
 workers = 2
 ```
 
 ### Production Deployment
+
 1. **Container Orchestration**: Docker/Kubernetes
 2. **Load Balancing**: Application Load Balancer
 3. **Auto Scaling**: Based on CPU/memory metrics
@@ -340,12 +375,14 @@ workers = 2
 ## 💻 Development Setup
 
 ### Prerequisites
+
 - Python 3.12+
 - MySQL 8.0+
 - Redis (optional, for caching)
 - AWS CLI (for DynamoDB)
 
 ### Installation
+
 ```bash
 # Clone repository
 git clone <repository-url>
@@ -374,6 +411,7 @@ python index.py
 ```
 
 ### Development Environment
+
 - **Debug Mode**: Enabled in development
 - **Hot Reload**: Automatic code reloading
 - **Detailed Logging**: Debug-level logging
@@ -382,12 +420,15 @@ python index.py
 ## 📚 API Documentation
 
 ### Authentication
+
 All API endpoints require authentication except login. Use JWT tokens in the Authorization header:
+
 ```http
 Authorization: Bearer <jwt-token>
 ```
 
 ### Response Format
+
 ```json
 {
     "status": "success|error|warning",
@@ -397,6 +438,7 @@ Authorization: Bearer <jwt-token>
 ```
 
 ### Error Codes
+
 - **200**: Success
 - **400**: Bad Request
 - **401**: Unauthorized
@@ -407,18 +449,21 @@ Authorization: Bearer <jwt-token>
 ### Sample Requests
 
 #### Get KPIs
+
 ```bash
 curl -X GET http://localhost:8050/api/data/dashboard/kpis \
   -H "Authorization: Bearer <token>"
 ```
 
 #### Get Client Data
+
 ```bash
 curl -X GET http://localhost:8050/api/data/cliente/12345678 \
   -H "Authorization: Bearer <token>"
 ```
 
 #### Upload Clients
+
 ```bash
 curl -X POST http://localhost:8050/api/data/upload_clients \
   -H "Authorization: Bearer <token>" \
@@ -428,12 +473,14 @@ curl -X POST http://localhost:8050/api/data/upload_clients \
 ## 📊 Monitoring & Logging
 
 ### Logging Configuration
+
 - **Structured Logging**: JSON format for production
 - **Log Levels**: DEBUG, INFO, WARNING, ERROR
 - **Log Rotation**: Size-based rotation
 - **Centralized Logging**: CloudWatch integration
 
 ### Metrics & Monitoring
+
 - **Application Metrics**: Request/response times
 - **Database Metrics**: Connection pool, query performance
 - **Cache Metrics**: Hit ratios, memory usage
@@ -442,6 +489,7 @@ curl -X POST http://localhost:8050/api/data/upload_clients \
 ## 🔄 Data Flow
 
 ### Client Data Pipeline
+
 1. **Source**: MySQL database (clientes_raw table)
 2. **Processing**: LocalDataLoader with decimal precision
 3. **Caching**: Redis cache with 1-hour TTL
@@ -449,6 +497,7 @@ curl -X POST http://localhost:8050/api/data/upload_clients \
 5. **Analytics**: Real-time analysis via CloudAnalyticsService
 
 ### Request Flow
+
 1. **Client Request**: Web browser or API client
 2. **Authentication**: Session/JWT validation
 3. **Route Handler**: Blueprint routing
@@ -459,6 +508,7 @@ curl -X POST http://localhost:8050/api/data/upload_clients \
 ## 🛠️ Troubleshooting
 
 ### Common Issues
+
 1. **Database Connection**: Check MySQL credentials and connectivity
 2. **DynamoDB Access**: Verify AWS credentials and table permissions
 3. **Cache Issues**: Redis connection and memory limits
@@ -466,6 +516,7 @@ curl -X POST http://localhost:8050/api/data/upload_clients \
 5. **Performance**: Enable caching and check database indexes
 
 ### Debug Commands
+
 ```bash
 # Check database connection
 flask shell -c "from app.utils.db import db; print(db.engine.execute('SELECT 1').fetchone())"

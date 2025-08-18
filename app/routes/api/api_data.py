@@ -41,7 +41,6 @@ def get_cliente(documento):
     logger.info(f"Obteniendo datos del cliente con documento: {documento}")
     data = CloudDataLoader.load_cliente(documento)
     if isinstance(data, dict):
-        logger.debug(f"Datos del cliente obtenidos: {data}")
         return jsonify({"status": "success", "data": data}), 200
     else:
         logger.error(f"Error al obtener datos del cliente con documento {documento}.")
@@ -74,7 +73,7 @@ def get_category_data():
 
 @api_data.route('/dashboard/by_tipo_doc', methods=['GET'])
 @csrf.exempt
-def eda_by_tipo_doc():
+def get_by_tipo_doc():
     """Endpoint to get data by tipo_doc."""
     data = CloudAnalyticsService.sum_by_tipo_doc()
     if isinstance(data, dict):

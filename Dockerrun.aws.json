@@ -1,0 +1,13 @@
+{
+  "AWSEBDockerrunVersion": "1",
+  "Image": {
+    "Name": "440056145535.dkr.ecr.us-east-2.amazonaws.com/bancolombia/data-project:latest",
+    "Update": "true"
+  },
+  "Ports": [
+    {
+      "ContainerPort": "8050",
+      "HostPort": "8050"
+    }
+  ]
+}

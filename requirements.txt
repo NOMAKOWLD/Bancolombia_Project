@@ -8,6 +8,7 @@ Flask-Login==0.6.3
 Flask-SQLAlchemy==3.1.1
 Flask-WTF==1.2.2
 Markdown==3.8.2
+gunicorn==23.0.0
 MarkupSafe==3.0.2
 mysql==0.0.3
 openpyxl==3.1.5

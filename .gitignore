@@ -1,0 +1,14 @@
+.env
+*.pyc
+__pycache__/
+__pycache__/*
+*/__pycache__/
+*.cpython-36.pyc
+/__pycache__/
+/__pycache__/*
+.idea/
+/.idea/
+venv/
+.vscode/
+node_modules/
+.qodo

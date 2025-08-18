@@ -39,7 +39,7 @@
                 Don't worry, it happens to the best of us!
             </p>
             <div class="error-404-actions">
-                <a href="{{ url_for('index.main') }}" class="btn-home">
+                <a href="{{ url_for('index.dashboard_html') }}" class="btn-home">
                     <i class="fas fa-home error-icon"></i>
                     Take Me Home
                 </a>
@@ -57,7 +57,7 @@
         // Add click event for keyboard navigation
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                window.location.href = "{{ url_for('index.main') }}";
+                window.location.href = "{{ url_for('index.dashboard_html') }}";
             }
             if (e.key === 'Backspace') {
                 history.back();
